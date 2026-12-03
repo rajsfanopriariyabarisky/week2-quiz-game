@@ -144,3 +144,17 @@ class QuizGame:
                 json.dump(payload, file, ensure_ascii=False, indent=2)
         except OSError as err:
             print(f"{Style.RED}[!] Failed to save data to '{self.state_path}': {err}{Style.RESET}")
+    def add_quiz(self) -> None:
+        print(f"\n{Style.CYAN}{Style.BOLD}--- Add a New Indonesian Culture & Food Quiz ---{Style.RESET}")
+        question = read_non_empty_text("Enter question: ")
+        choices: list[str] = []
+        for i in range(1, 5):
+            choice = read_non_empty_text(f"Enter choice {i}: ")
+            choices.append(choice)
+        answer = read_int_in_range("Enter correct choice number (1-4): ", 1, 4)
+        fun_fact = input("Enter an optional fun fact (or press Enter to skip): ").strip()
+
+        new_quiz = Quiz(question=question, choices=choices, answer=answer, fun_fact=fun_fact)
+        self.quizzes.append(new_quiz)
+        self.save_state()
+        print(f"{Style.GREEN}[+] Quiz saved! Total quizzes now: {len(self.quizzes)}.{Style.RESET}")
