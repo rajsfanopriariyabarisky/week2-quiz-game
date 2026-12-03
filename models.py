@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import json
 import os
 from pathlib import Path
@@ -49,6 +51,54 @@ def read_non_empty_text(prompt: str) -> str:
             print(f"{Style.YELLOW}[!] This field cannot be empty. Try again.{Style.RESET}")
             continue
         return raw
+
+
+class Quiz:
+    """Represents a single multiple-choice quiz item."""
+
+    def __init__(self, question: str, choices: list[str], answer: int, fun_fact: str = "") -> None:
+        self.question = question
+        self.choices = choices
+        self.answer = answer
+        self.fun_fact = fun_fact
+
+    def display(self, number: int | None = None, total: int | None = None) -> None:
+        header = f"Question {number}/{total}" if number and total else "Question"
+        print(f"\n{Style.CYAN}{Style.BOLD}┌─ {header} ───────────────────────────────────────────{Style.RESET}")
+        print(f"{Style.BOLD}│ {self.question}{Style.RESET}")
+        print(f"{Style.CYAN}├─────────────────────────────────────────────────────────{Style.RESET}")
+        labels = ["A", "B", "C", "D"]
+        for idx, choice in enumerate(self.choices, start=1):
+            label = labels[idx - 1] if idx <= len(labels) else str(idx)
+            print(f"{Style.CYAN}│{Style.RESET}  [{Style.YELLOW}{idx}{Style.RESET}] {label}. {choice}")
+        print(f"{Style.CYAN}└─────────────────────────────────────────────────────────{Style.RESET}")
+
+    def check_answer(self, user_answer: int) -> bool:
+        return user_answer == self.answer
+
+    def to_dict(self) -> dict:
+        data = {
+            "question": self.question,
+            "choices": self.choices,
+            "answer": self.answer,
+        }
+        if self.fun_fact:
+            data["fun_fact"] = self.fun_fact
+        return data
+
+    @classmethod
+    def from_dict(cls, data: dict) -> Quiz:
+        if not isinstance(data, dict):
+            raise ValueError("Quiz entry must be a JSON object.")
+        question = str(data["question"]).strip()
+        choices = [str(c).strip() for c in data["choices"]]
+        answer = int(data["answer"])
+        if not question or len(choices) != 4 or answer not in (1, 2, 3, 4):
+            raise ValueError("Invalid quiz structure in state.json.")
+        fun_fact = str(data.get("fun_fact", "")).strip()
+        return cls(question=question, choices=choices, answer=answer, fun_fact=fun_fact)
+
+
 def get_default_quizzes() -> list[Quiz]:
     """Return 7 default quizzes on Indonesian Culture & Food."""
     return [
@@ -95,6 +145,8 @@ def get_default_quizzes() -> list[Quiz]:
             "Traditional Gudeg gets its reddish-brown color from teak leaves boiled together with young jackfruit for hours.",
         ),
     ]
+
+
 class QuizGame:
     """Manages game state, persistence (state.json), and user interactions."""
 
@@ -144,38 +196,7 @@ class QuizGame:
                 json.dump(payload, file, ensure_ascii=False, indent=2)
         except OSError as err:
             print(f"{Style.RED}[!] Failed to save data to '{self.state_path}': {err}{Style.RESET}")
-    def add_quiz(self) -> None:
-        print(f"\n{Style.CYAN}{Style.BOLD}--- Add a New Indonesian Culture & Food Quiz ---{Style.RESET}")
-        question = read_non_empty_text("Enter question: ")
-        choices: list[str] = []
-        for i in range(1, 5):
-            choice = read_non_empty_text(f"Enter choice {i}: ")
-            choices.append(choice)
-        answer = read_int_in_range("Enter correct choice number (1-4): ", 1, 4)
-        fun_fact = input("Enter an optional fun fact (or press Enter to skip): ").strip()
 
-        new_quiz = Quiz(question=question, choices=choices, answer=answer, fun_fact=fun_fact)
-        self.quizzes.append(new_quiz)
-        self.save_state()
-        print(f"{Style.GREEN}[+] Quiz saved! Total quizzes now: {len(self.quizzes)}.{Style.RESET}")
-    def show_quiz_list(self) -> None:
-        print(f"\n{Style.CYAN}{Style.BOLD}--- Saved Quiz List ({len(self.quizzes)} total) ---{Style.RESET}")
-        if not self.quizzes:
-            print(f"{Style.YELLOW}[!] No quizzes found. Use 'Add Quiz' to create one.{Style.RESET}")
-            return
-
-        for idx, quiz in enumerate(self.quizzes, start=1):
-            print(f"\n{Style.BOLD}{idx}. {quiz.question}{Style.RESET}")
-            for c_idx, choice in enumerate(quiz.choices, start=1):
-                marker = f" {Style.GREEN}<-- Correct{Style.RESET}" if c_idx == quiz.answer else ""
-                print(f"   {c_idx}) {choice}{marker}")
-
-    def check_score(self) -> None:
-        print(f"\n{Style.CYAN}{Style.BOLD}--- Best Score Record ---{Style.RESET}")
-        if self.best_score is None:
-            print(f"{Style.YELLOW}[!] No quiz has been played yet. Play a round to set your record!{Style.RESET}")
-        else:
-            print(f"  Highest Score : {Style.GREEN}{Style.BOLD}{self.best_score}{Style.RESET} (out of {len(self.quizzes)} current quizzes)")
     def show_banner(self) -> None:
         print(f"\n{Style.CYAN}{Style.BOLD}========================================================={Style.RESET}")
         print(f"{Style.MAGENTA}{Style.BOLD}       NUSANTARA QUEST: INDONESIAN CULTURE & FOOD        {Style.RESET}")
@@ -191,22 +212,6 @@ class QuizGame:
         print(f"  {Style.YELLOW}5.{Style.RESET} Exit")
         print(f"{Style.CYAN}---------------------------------------------------------{Style.RESET}")
 
-    def run(self) -> None:
-        while True:
-            self.show_menu()
-            choice = read_int_in_range(f"{Style.BOLD}Choose an option (1-5): {Style.RESET}", 1, 5)
-            if choice == 1:
-                self.play_quiz()
-            elif choice == 2:
-                self.add_quiz()
-            elif choice == 3:
-                self.show_quiz_list()
-            elif choice == 4:
-                self.check_score()
-            elif choice == 5:
-                self.save_state()
-                print(f"\n{Style.CYAN}Terima kasih! Progress saved to '{self.state_path}'. Goodbye!{Style.RESET}")
-                break
     def _get_rank_title(self, score: int, total: int) -> str:
         ratio = score / total if total else 0
         if ratio == 1.0:
@@ -259,3 +264,54 @@ class QuizGame:
         else:
             print(f"  Current Best    : {self.best_score}")
         print(f"{Style.CYAN}{Style.BOLD}========================================================={Style.RESET}")
+
+    def add_quiz(self) -> None:
+        print(f"\n{Style.CYAN}{Style.BOLD}--- Add a New Indonesian Culture & Food Quiz ---{Style.RESET}")
+        question = read_non_empty_text("Enter question: ")
+        choices: list[str] = []
+        for i in range(1, 5):
+            choice = read_non_empty_text(f"Enter choice {i}: ")
+            choices.append(choice)
+        answer = read_int_in_range("Enter correct choice number (1-4): ", 1, 4)
+        fun_fact = input("Enter an optional fun fact (or press Enter to skip): ").strip()
+
+        new_quiz = Quiz(question=question, choices=choices, answer=answer, fun_fact=fun_fact)
+        self.quizzes.append(new_quiz)
+        self.save_state()
+        print(f"{Style.GREEN}[+] Quiz saved! Total quizzes now: {len(self.quizzes)}.{Style.RESET}")
+
+    def show_quiz_list(self) -> None:
+        print(f"\n{Style.CYAN}{Style.BOLD}--- Saved Quiz List ({len(self.quizzes)} total) ---{Style.RESET}")
+        if not self.quizzes:
+            print(f"{Style.YELLOW}[!] No quizzes found. Use 'Add Quiz' to create one.{Style.RESET}")
+            return
+
+        for idx, quiz in enumerate(self.quizzes, start=1):
+            print(f"\n{Style.BOLD}{idx}. {quiz.question}{Style.RESET}")
+            for c_idx, choice in enumerate(quiz.choices, start=1):
+                marker = f" {Style.GREEN}<-- Correct{Style.RESET}" if c_idx == quiz.answer else ""
+                print(f"   {c_idx}) {choice}{marker}")
+
+    def check_score(self) -> None:
+        print(f"\n{Style.CYAN}{Style.BOLD}--- Best Score Record ---{Style.RESET}")
+        if self.best_score is None:
+            print(f"{Style.YELLOW}[!] No quiz has been played yet. Play a round to set your record!{Style.RESET}")
+        else:
+            print(f"  Highest Score : {Style.GREEN}{Style.BOLD}{self.best_score}{Style.RESET} (out of {len(self.quizzes)} current quizzes)")
+
+    def run(self) -> None:
+        while True:
+            self.show_menu()
+            choice = read_int_in_range(f"{Style.BOLD}Choose an option (1-5): {Style.RESET}", 1, 5)
+            if choice == 1:
+                self.play_quiz()
+            elif choice == 2:
+                self.add_quiz()
+            elif choice == 3:
+                self.show_quiz_list()
+            elif choice == 4:
+                self.check_score()
+            elif choice == 5:
+                self.save_state()
+                print(f"\n{Style.CYAN}Terima kasih! Progress saved to '{self.state_path}'. Goodbye!{Style.RESET}")
+                break

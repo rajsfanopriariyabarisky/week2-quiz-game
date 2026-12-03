@@ -1,0 +1,82 @@
+{
+  "quizzes": [
+    {
+      "question": "Which slow-cooked beef dish from West Sumatra was voted the world's most delicious food by CNN readers?",
+      "choices": [
+        "Pempek",
+        "Rendang",
+        "Gudeg",
+        "Rawon"
+      ],
+      "answer": 2,
+      "fun_fact": "Rendang is slow-cooked for hours in coconut milk and spices until caramelized, preserving it naturally for weeks."
+    },
+    {
+      "question": "What traditional Indonesian textile art uses hot beeswax and a spouted copper tool called a 'canting'?",
+      "choices": [
+        "Songket",
+        "Ulos",
+        "Batik",
+        "Tenun Ikat"
+      ],
+      "answer": 3,
+      "fun_fact": "UNESCO recognized Indonesian Batik as a Masterpiece of Oral and Intangible Heritage of Humanity in 2009."
+    },
+    {
+      "question": "Which traditional bamboo musical instrument from West Java produces a single note when shaken?",
+      "choices": [
+        "Sasando",
+        "Kolintang",
+        "Gamelan",
+        "Angklung"
+      ],
+      "answer": 4,
+      "fun_fact": "Because each Angklung plays only one note, musicians must collaborate in sync to perform a full melody."
+    },
+    {
+      "question": "What is the staple dish from Maluku and Papua made from sago starch with a glue-like texture?",
+      "choices": [
+        "Papeda",
+        "Tiwul",
+        "Ketupat",
+        "Lontong"
+      ],
+      "answer": 1,
+      "fun_fact": "Papeda is traditionally twirled onto wooden forks called 'gata-gata' and served with tangy yellow fish soup."
+    },
+    {
+      "question": "Which dark-broth beef soup from East Java gets its signature rich black color from 'kluwek' nuts?",
+      "choices": [
+        "Soto Betawi",
+        "Coto Makassar",
+        "Rawon",
+        "Sop Konro"
+      ],
+      "answer": 3,
+      "fun_fact": "Raw kluwek seeds contain hydrogen cyanide and must be fermented and boiled properly to become safe and flavorful."
+    },
+    {
+      "question": "In Balinese culture, what is the traditional Kecak dance famously known for instead of musical instruments?",
+      "choices": [
+        "Bamboo flutes",
+        "A chorus chanting 'cak'",
+        "Bronze gongs",
+        "Shadow puppets"
+      ],
+      "answer": 2,
+      "fun_fact": "Dozens of performers sit in concentric circles chanting 'cak-cak-cak' rhythmically to depict the Ramayana epic."
+    },
+    {
+      "question": "Which sweet jackfruit stew slow-cooked with palm sugar and coconut milk is the culinary icon of Yogyakarta?",
+      "choices": [
+        "Gudeg",
+        "Opor Ayam",
+        "Sayur Lodeh",
+        "Karedok"
+      ],
+      "answer": 1,
+      "fun_fact": "Traditional Gudeg gets its reddish-brown color from teak leaves boiled together with young jackfruit for hours."
+    }
+  ],
+  "best_score": 2
+}
