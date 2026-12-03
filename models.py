@@ -49,4 +49,49 @@ def read_non_empty_text(prompt: str) -> str:
             print(f"{Style.YELLOW}[!] This field cannot be empty. Try again.{Style.RESET}")
             continue
         return raw
-    
+def get_default_quizzes() -> list[Quiz]:
+    """Return 7 default quizzes on Indonesian Culture & Food."""
+    return [
+        Quiz(
+            "Which slow-cooked beef dish from West Sumatra was voted the world's most delicious food by CNN readers?",
+            ["Pempek", "Rendang", "Gudeg", "Rawon"],
+            2,
+            "Rendang is slow-cooked for hours in coconut milk and spices until caramelized, preserving it naturally for weeks.",
+        ),
+        Quiz(
+            "What traditional Indonesian textile art uses hot beeswax and a spouted copper tool called a 'canting'?",
+            ["Songket", "Ulos", "Batik", "Tenun Ikat"],
+            3,
+            "UNESCO recognized Indonesian Batik as a Masterpiece of Oral and Intangible Heritage of Humanity in 2009.",
+        ),
+        Quiz(
+            "Which traditional bamboo musical instrument from West Java produces a single note when shaken?",
+            ["Sasando", "Kolintang", "Gamelan", "Angklung"],
+            4,
+            "Because each Angklung plays only one note, musicians must collaborate in sync to perform a full melody.",
+        ),
+        Quiz(
+            "What is the staple dish from Maluku and Papua made from sago starch with a glue-like texture?",
+            ["Papeda", "Tiwul", "Ketupat", "Lontong"],
+            1,
+            "Papeda is traditionally twirled onto wooden forks called 'gata-gata' and served with tangy yellow fish soup.",
+        ),
+        Quiz(
+            "Which dark-broth beef soup from East Java gets its signature rich black color from 'kluwek' nuts?",
+            ["Soto Betawi", "Coto Makassar", "Rawon", "Sop Konro"],
+            3,
+            "Raw kluwek seeds contain hydrogen cyanide and must be fermented and boiled properly to become safe and flavorful.",
+        ),
+        Quiz(
+            "In Balinese culture, what is the traditional Kecak dance famously known for instead of musical instruments?",
+            ["Bamboo flutes", "A chorus chanting 'cak'", "Bronze gongs", "Shadow puppets"],
+            2,
+            "Dozens of performers sit in concentric circles chanting 'cak-cak-cak' rhythmically to depict the Ramayana epic.",
+        ),
+        Quiz(
+            "Which sweet jackfruit stew slow-cooked with palm sugar and coconut milk is the culinary icon of Yogyakarta?",
+            ["Gudeg", "Opor Ayam", "Sayur Lodeh", "Karedok"],
+            1,
+            "Traditional Gudeg gets its reddish-brown color from teak leaves boiled together with young jackfruit for hours.",
+        ),
+    ]
