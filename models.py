@@ -49,3 +49,4 @@ def read_non_empty_text(prompt: str) -> str:
             print(f"{Style.YELLOW}[!] This field cannot be empty. Try again.{Style.RESET}")
             continue
         return raw
+    
