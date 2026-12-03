@@ -158,3 +158,21 @@ class QuizGame:
         self.quizzes.append(new_quiz)
         self.save_state()
         print(f"{Style.GREEN}[+] Quiz saved! Total quizzes now: {len(self.quizzes)}.{Style.RESET}")
+    def show_quiz_list(self) -> None:
+        print(f"\n{Style.CYAN}{Style.BOLD}--- Saved Quiz List ({len(self.quizzes)} total) ---{Style.RESET}")
+        if not self.quizzes:
+            print(f"{Style.YELLOW}[!] No quizzes found. Use 'Add Quiz' to create one.{Style.RESET}")
+            return
+
+        for idx, quiz in enumerate(self.quizzes, start=1):
+            print(f"\n{Style.BOLD}{idx}. {quiz.question}{Style.RESET}")
+            for c_idx, choice in enumerate(quiz.choices, start=1):
+                marker = f" {Style.GREEN}<-- Correct{Style.RESET}" if c_idx == quiz.answer else ""
+                print(f"   {c_idx}) {choice}{marker}")
+
+    def check_score(self) -> None:
+        print(f"\n{Style.CYAN}{Style.BOLD}--- Best Score Record ---{Style.RESET}")
+        if self.best_score is None:
+            print(f"{Style.YELLOW}[!] No quiz has been played yet. Play a round to set your record!{Style.RESET}")
+        else:
+            print(f"  Highest Score : {Style.GREEN}{Style.BOLD}{self.best_score}{Style.RESET} (out of {len(self.quizzes)} current quizzes)")
