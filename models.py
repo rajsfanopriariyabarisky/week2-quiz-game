@@ -176,3 +176,34 @@ class QuizGame:
             print(f"{Style.YELLOW}[!] No quiz has been played yet. Play a round to set your record!{Style.RESET}")
         else:
             print(f"  Highest Score : {Style.GREEN}{Style.BOLD}{self.best_score}{Style.RESET} (out of {len(self.quizzes)} current quizzes)")
+    def show_banner(self) -> None:
+        print(f"\n{Style.CYAN}{Style.BOLD}========================================================={Style.RESET}")
+        print(f"{Style.MAGENTA}{Style.BOLD}       NUSANTARA QUEST: INDONESIAN CULTURE & FOOD        {Style.RESET}")
+        print(f"{Style.DIM}       Terminal Quiz Challenge | Quizzes Loaded: {len(self.quizzes)}       {Style.RESET}")
+        print(f"{Style.CYAN}{Style.BOLD}========================================================={Style.RESET}")
+
+    def show_menu(self) -> None:
+        self.show_banner()
+        print(f"  {Style.YELLOW}1.{Style.RESET} Play Quiz")
+        print(f"  {Style.YELLOW}2.{Style.RESET} Add Quiz")
+        print(f"  {Style.YELLOW}3.{Style.RESET} Quiz List")
+        print(f"  {Style.YELLOW}4.{Style.RESET} Check Score")
+        print(f"  {Style.YELLOW}5.{Style.RESET} Exit")
+        print(f"{Style.CYAN}---------------------------------------------------------{Style.RESET}")
+
+    def run(self) -> None:
+        while True:
+            self.show_menu()
+            choice = read_int_in_range(f"{Style.BOLD}Choose an option (1-5): {Style.RESET}", 1, 5)
+            if choice == 1:
+                self.play_quiz()
+            elif choice == 2:
+                self.add_quiz()
+            elif choice == 3:
+                self.show_quiz_list()
+            elif choice == 4:
+                self.check_score()
+            elif choice == 5:
+                self.save_state()
+                print(f"\n{Style.CYAN}Terima kasih! Progress saved to '{self.state_path}'. Goodbye!{Style.RESET}")
+                break
