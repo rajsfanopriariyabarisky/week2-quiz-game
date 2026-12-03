@@ -207,3 +207,55 @@ class QuizGame:
                 self.save_state()
                 print(f"\n{Style.CYAN}Terima kasih! Progress saved to '{self.state_path}'. Goodbye!{Style.RESET}")
                 break
+    def _get_rank_title(self, score: int, total: int) -> str:
+        ratio = score / total if total else 0
+        if ratio == 1.0:
+            return "Nusantara Grandmaster"
+        if ratio >= 0.7:
+            return "Cultural Explorer"
+        if ratio >= 0.4:
+            return "Culinary Traveler"
+        return "Nusantara Newcomer"
+
+    def play_quiz(self) -> None:
+        if not self.quizzes:
+            print(f"\n{Style.YELLOW}[!] No quizzes available yet. Add a quiz first!{Style.RESET}")
+            return
+
+        total = len(self.quizzes)
+        score = 0
+        streak = 0
+
+        print(f"\n{Style.GREEN}{Style.BOLD}>>> Starting Quiz! Answer {total} questions (enter 1-4).{Style.RESET}")
+
+        for idx, quiz in enumerate(self.quizzes, start=1):
+            quiz.display(number=idx, total=total)
+            user_choice = read_int_in_range(f"{Style.BOLD}Your answer (1-4): {Style.RESET}", 1, 4)
+
+            if quiz.check_answer(user_choice):
+                score += 1
+                streak += 1
+                streak_msg = f" | Streak: {streak}x!" if streak >= 2 else ""
+                print(f"{Style.GREEN}{Style.BOLD}[+] Correct!{Style.RESET}{Style.MAGENTA}{streak_msg}{Style.RESET}")
+            else:
+                streak = 0
+                correct_text = quiz.choices[quiz.answer - 1]
+                print(f"{Style.RED}{Style.BOLD}[-] Wrong!{Style.RESET} Correct answer: [{quiz.answer}] {correct_text}")
+
+            if quiz.fun_fact:
+                print(f"{Style.BLUE}    Fun Fact: {quiz.fun_fact}{Style.RESET}")
+
+        percentage = (score / total) * 100
+        rank = self._get_rank_title(score, total)
+
+        print(f"\n{Style.CYAN}{Style.BOLD}==================== QUIZ SUMMARY ======================={Style.RESET}")
+        print(f"  Correct Answers : {Style.BOLD}{score} / {total}{Style.RESET} ({percentage:.1f}%)")
+        print(f"  Earned Title    : {Style.MAGENTA}{Style.BOLD}{rank}{Style.RESET}")
+
+        if self.best_score is None or score > self.best_score:
+            self.best_score = score
+            self.save_state()
+            print(f"  {Style.GREEN}{Style.BOLD}[NEW RECORD] Best score updated to {self.best_score}!{Style.RESET}")
+        else:
+            print(f"  Current Best    : {self.best_score}")
+        print(f"{Style.CYAN}{Style.BOLD}========================================================={Style.RESET}")
