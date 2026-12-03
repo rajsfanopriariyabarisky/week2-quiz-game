@@ -95,3 +95,52 @@ def get_default_quizzes() -> list[Quiz]:
             "Traditional Gudeg gets its reddish-brown color from teak leaves boiled together with young jackfruit for hours.",
         ),
     ]
+class QuizGame:
+    """Manages game state, persistence (state.json), and user interactions."""
+
+    def __init__(self, state_file: str = "state.json") -> None:
+        self.state_path = Path(state_file)
+        self.quizzes: list[Quiz] = []
+        self.best_score: int | None = None
+        self.load_state()
+
+    def load_state(self) -> None:
+        """Load quizzes and best_score from state.json, recovering gracefully on errors."""
+        if not self.state_path.exists():
+            self.quizzes = get_default_quizzes()
+            self.best_score = None
+            self.save_state()
+            return
+
+        try:
+            with self.state_path.open("r", encoding="utf-8") as file:
+                data = json.load(file)
+
+            if not isinstance(data, dict) or "quizzes" not in data:
+                raise ValueError("Missing required keys in state.json.")
+
+            loaded_quizzes = [Quiz.from_dict(item) for item in data["quizzes"]]
+            raw_best = data.get("best_score", None)
+            if raw_best is not None and not isinstance(raw_best, int):
+                raise ValueError("best_score must be an integer or null.")
+
+            self.quizzes = loaded_quizzes
+            self.best_score = raw_best
+        except (json.JSONDecodeError, OSError, KeyError, TypeError, ValueError) as err:
+            print(f"\n{Style.YELLOW}[!] Warning: '{self.state_path}' was corrupted or unreadable ({err}).{Style.RESET}")
+            print(f"{Style.CYAN}[*] Restoring default Indonesian Culture & Food quizzes...{Style.RESET}")
+            self.quizzes = get_default_quizzes()
+            self.best_score = None
+            self.save_state()
+
+    def save_state(self) -> None:
+        """Save quizzes and best_score to state.json using UTF-8 encoding."""
+        payload = {
+            "quizzes": [quiz.to_dict() for quiz in self.quizzes],
+            "best_score": self.best_score,
+        }
+        try:
+            with self.state_path.open("w", encoding="utf-8") as file:
+                json.dump(payload, file, ensure_ascii=False, indent=2)
+        except OSError as err:
+            print(f"{Style.RED}[!] Failed to save data to '{self.state_path}': {err}{Style.RESET}")
